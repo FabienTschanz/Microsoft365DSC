@@ -752,6 +752,88 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'ReverseDSC Tests - Schedules listed without an end' -Fixture {
+            BeforeAll {
+                $Script:RoleDefinitions = $null
+                $Script:AllSchedules = $null
+                $Global:CurrentModeIsExport = $true
+                $Global:PartialExportFileName = "$(New-Guid).partial.ps1"
+                $testParams = @{
+                    SubscriptionId = '00000000-0000-0000-0000-000000000000'
+                    Credential     = $Credential
+                }
+
+                Mock -CommandName Get-AzManagementGroup -MockWith {
+                    return @()
+                }
+
+                Mock -CommandName Get-AzSubscription -MockWith {
+                    return @()
+                }
+
+                Mock -CommandName Get-AzRoleAssignmentSchedule -MockWith {
+                    $scope = '/subscriptions/12345678-1234-1234-1234-123456789012'
+                    return @(
+                        @{
+                            Name             = 'grant-request-1'
+                            RoleDefinitionId = "$scope/providers/Microsoft.Authorization/roleDefinitions/12345"
+                            Scope            = $scope
+                            PrincipalId      = '123456'
+                            PrincipalType    = 'User'
+                            StartDateTime    = [System.DateTime]::UtcNow.AddMinutes(-7)
+                            EndDateTime      = $null
+                        }
+                        @{
+                            Name             = 'permanent-grant'
+                            RoleDefinitionId = "$scope/providers/Microsoft.Authorization/roleDefinitions/12345"
+                            Scope            = $scope
+                            PrincipalId      = '654321'
+                            PrincipalType    = 'User'
+                            StartDateTime    = [System.DateTime]::UtcNow.AddDays(-7)
+                            EndDateTime      = $null
+                        }
+                    )
+                }
+
+                Mock -CommandName Get-AzRoleAssignmentScheduleRequest -MockWith {
+                    $scope = '/subscriptions/12345678-1234-1234-1234-123456789012'
+                    return @(
+                        @{
+                            Name                      = 'grant-request-1'
+                            Scope                     = $scope
+                            RoleDefinitionId          = "$scope/providers/Microsoft.Authorization/roleDefinitions/12345"
+                            PrincipalId               = '123456'
+                            RequestType               = 'AdminAssign'
+                            Status                    = 'Provisioned'
+                            CreatedOn                 = [System.DateTime]::UtcNow.AddMinutes(-7)
+                            ScheduleInfoStartDateTime = [System.DateTime]::UtcNow.AddMinutes(-7)
+                            ExpirationType            = 'AfterDuration'
+                            ExpirationDuration        = 'PT5M'
+                        }
+                        @{
+                            Name                      = 'permanent-grant'
+                            Scope                     = $scope
+                            RoleDefinitionId          = "$scope/providers/Microsoft.Authorization/roleDefinitions/12345"
+                            PrincipalId               = '654321'
+                            RequestType               = 'AdminAssign'
+                            Status                    = 'Provisioned'
+                            CreatedOn                 = [System.DateTime]::UtcNow.AddDays(-7)
+                            ScheduleInfoStartDateTime = [System.DateTime]::UtcNow.AddDays(-7)
+                            ExpirationType            = 'NoExpiration'
+                        }
+                    )
+                }
+            }
+
+            It 'Should skip the schedule whose granting request has ended and export the permanent one' {
+                $result = Invoke-M365DSCResourceMethod -ResourceName 'AzureRoleAssignmentScheduleRequest' -MethodName 'Export' -Parameters $testParams
+                ([regex]::Matches($result, 'AzureRoleAssignmentScheduleRequest "')).Count | Should -Be 1
+                Should -Invoke -CommandName Get-AzRoleAssignmentScheduleRequest -Exactly 1 -ParameterFilter {
+                    $Scope -eq '/subscriptions/12345678-1234-1234-1234-123456789012' -and $Filter -eq 'atScope()'
+                }
+            }
+        }
+
         Context -Name 'ReverseDSC Tests - Resource groups of all subscriptions' -Fixture {
             BeforeAll {
                 $Script:RoleDefinitions = $null

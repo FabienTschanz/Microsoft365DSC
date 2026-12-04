@@ -1254,6 +1254,19 @@ class M365DSCResourceBase
         }
     }
 
+    hidden static [System.Boolean] TestAzureGrantEnded([System.Object[]] $Requests, [System.String] $PrincipalId, [System.String] $RoleDefinitionId, [System.String] $Scope, [System.String] $ListedScheduleId)
+    {
+        [System.Object[]] $grantRequests = $Requests | Where-Object -FilterScript {
+            $_.Scope -eq $Scope -and
+            $_.PrincipalId -eq $PrincipalId -and
+            $null -ne $_.RoleDefinitionId -and
+            $_.RoleDefinitionId.Split('/')[-1] -eq $RoleDefinitionId
+        }
+        $schedule = [M365DSCResourceBase]::FindGrantedAzureRequestSchedule($grantRequests)
+        return $null -ne $schedule -and [M365DSCResourceBase]::TestScheduleEnded($schedule) -and
+            ([System.String]::IsNullOrEmpty($ListedScheduleId) -or $schedule.Id -eq $ListedScheduleId)
+    }
+
     hidden static [System.Object] FindGrantedAzureRequestSchedule([System.Object[]] $Requests)
     {
         [System.Object[]] $graphShapedRequests = $Requests | ForEach-Object -Process {

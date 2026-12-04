@@ -553,6 +553,7 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
             }
 
             [array] $exportedInstances = $AllSchedules
+            $requestsByScope = [System.Collections.Generic.Dictionary[System.String, System.Object[]]]::new()
 
             $i = 1
             $dscContent = [System.Text.StringBuilder]::new()
@@ -583,6 +584,29 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
 
                 $displayedKey = $request.Name
                 Write-M365DSCHost -Message "    |---[$i/$($exportedInstances.Count)] $displayedKey" -DeferWrite
+
+                if ($null -eq $request.EndDateTime -and $null -ne $request.RoleDefinitionId)
+                {
+                    if (-not $requestsByScope.ContainsKey($request.Scope))
+                    {
+                        try
+                        {
+                            $requestsByScope[$request.Scope] = Get-AzRoleAssignmentScheduleRequest -Scope $request.Scope -Filter 'atScope()' -ErrorAction Stop
+                        }
+                        catch
+                        {
+                            Write-Warning -Message "The request history at scope {$($request.Scope)} could not be read. Reading it needs the Microsoft.Authorization/roleAssignmentScheduleRequests/read permission. Schedules there without an end are exported as listed. Error: $($_.Exception.Message)"
+                            $requestsByScope[$request.Scope] = @()
+                        }
+                    }
+
+                    if ([M365DSCResourceBase]::TestAzureGrantEnded($requestsByScope[$request.Scope], $request.PrincipalId, $request.RoleDefinitionId.Split('/')[-1], $request.Scope, $request.Name))
+                    {
+                        Write-M365DSCHost -Message "$($Global:M365DSCEmojiYellowCircle) The schedule has ended according to its request history. Skipping." -CommitWrite
+                        $i++
+                        continue
+                    }
+                }
 
                 # Find the Principal Type
                 $requestPrincipalType = $request.PrincipalType
@@ -782,15 +806,7 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
             return $false
         }
 
-        $scope = $this.DirectoryScopeId
-        [System.Object[]] $scopeRequests = $requests | Where-Object -FilterScript {
-            $_.Scope -eq $scope -and
-            $null -ne $_.RoleDefinitionId -and
-            $_.RoleDefinitionId.Split('/')[-1] -eq $roleDefinitionId
-        }
-        $schedule = [M365DSCResourceBase]::FindGrantedAzureRequestSchedule($scopeRequests)
-        return $null -ne $schedule -and [M365DSCResourceBase]::TestScheduleEnded($schedule) -and
-            ([System.String]::IsNullOrEmpty($ListedScheduleId) -or $schedule.Id -eq $ListedScheduleId)
+        return [M365DSCResourceBase]::TestAzureGrantEnded($requests, $principalId, $roleDefinitionId, $this.DirectoryScopeId, $ListedScheduleId)
     }
 }
 
