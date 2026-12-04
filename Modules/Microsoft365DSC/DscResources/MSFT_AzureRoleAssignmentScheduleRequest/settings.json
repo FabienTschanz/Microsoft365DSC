@@ -70,6 +70,7 @@
         "Get-AzADUser",
         "Get-AzManagementGroup",
         "Get-AzRoleAssignmentSchedule",
+        "Get-AzRoleAssignmentScheduleRequest",
         "Get-AzRoleDefinition",
         "New-AzRoleAssignmentScheduleRequest"
       ]

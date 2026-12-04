@@ -337,21 +337,29 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
 
         $currentInstance = $this.Get().ToHashtable()
 
-        if ($this.PrincipalType -eq 'User')
+        if ($this.Ensure -ne 'Absent' -and $currentInstance.Ensure -eq 'Absent' -and [M365DSCResourceBase]::TestScheduleEnded($this.ScheduleInfo))
         {
-            Write-Verbose -Message "Retrieving Principal by UserPrincipalName {$($this.Principal)}"
-            [Array]$PrincipalIdValue = (Get-AzADUser -UserPrincipalName ($this.Principal -replace "'", "''") -ErrorAction SilentlyContinue).Id
+            Write-Verbose -Message "The Azure role eligibility schedule for principal {$($this.Principal)} and role {$($this.RoleDefinition)} has ended. It is not created again."
+            return
         }
-        elseif ($this.PrincipalType -eq 'Group')
+
+        if ($this.Ensure -ne 'Absent' -and $currentInstance.Ensure -eq 'Present' -and
+            [M365DSCResourceBase]::TestDurationWithoutStart($this.ScheduleInfo) -and
+            [M365DSCResourceBase]::TestScheduleEnded($currentInstance.ScheduleInfo))
         {
-            Write-Verbose -Message "Retrieving Principal by DisplayName {$($this.Principal)}"
-            [Array]$PrincipalIdValue = (Get-AzADGroup -DisplayName ($this.Principal -replace "'", "''") -ErrorAction SilentlyContinue).Id
+            Write-Verbose -Message "The Azure role eligibility schedule for principal {$($this.Principal)} and role {$($this.RoleDefinition)} has ended in the tenant. It is not updated."
+            return
         }
-        elseif ($this.PrincipalType -eq 'ServicePrincipal')
+
+        if ($this.Ensure -ne 'Absent' -and $currentInstance.Ensure -eq 'Absent' -and
+            [M365DSCResourceBase]::TestDurationWithoutStart($this.ScheduleInfo) -and
+            $this.TestRequestHistoryEnded())
         {
-            Write-Verbose -Message "Retrieving Principal by DisplayName {$($this.Principal)}"
-            [Array]$PrincipalIdValue = (Get-AzADServicePrincipal -DisplayName ($this.Principal -replace "'", "''") -ErrorAction SilentlyContinue).Id
+            Write-Verbose -Message "The Azure role eligibility schedule for principal {$($this.Principal)} and role {$($this.RoleDefinition)} has ended according to its request history. It is not created again."
+            return
         }
+
+        [Array]$PrincipalIdValue = $this.FindPrincipalIds()
 
         if ($null -eq $PrincipalIdValue)
         {
@@ -420,6 +428,28 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
 
     [bool] Test()
     {
+        if ($this.Ensure -ne 'Absent' -and [M365DSCResourceBase]::TestScheduleEnded($this.ScheduleInfo) -and $this.Get().Ensure -eq 'Absent')
+        {
+            Write-Verbose -Message "The Azure role eligibility schedule for principal {$($this.Principal)} and role {$($this.RoleDefinition)} has ended and no longer exists. It is in the desired state."
+            return $true
+        }
+
+        if ($this.Ensure -ne 'Absent' -and [M365DSCResourceBase]::TestDurationWithoutStart($this.ScheduleInfo))
+        {
+            $currentInstance = $this.Get()
+            if ($currentInstance.Ensure -eq 'Present' -and [M365DSCResourceBase]::TestScheduleEnded($currentInstance.ScheduleInfo))
+            {
+                Write-Verbose -Message "The Azure role eligibility schedule for principal {$($this.Principal)} and role {$($this.RoleDefinition)} has ended in the tenant. It is in the desired state."
+                return $true
+            }
+
+            if ($currentInstance.Ensure -eq 'Absent' -and $this.TestRequestHistoryEnded())
+            {
+                Write-Verbose -Message "The Azure role eligibility schedule for principal {$($this.Principal)} and role {$($this.RoleDefinition)} has ended according to its request history. It is in the desired state."
+                return $true
+            }
+        }
+
         return ([M365DSCResourceBase] $this).Test()
     }
 
@@ -722,8 +752,66 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
             ExcludedProperties = @('Justification', 'SubscriptionId')
             CompareRules       = @(
                 @{ Type = 'IgnoreWhenPast'; Path = 'ScheduleInfo.StartDateTime' }
+                @{ Type = 'DurationMatchesEnd'; Expiration = 'ScheduleInfo.expiration'; Start = 'ScheduleInfo.startDateTime' }
+                @{ Type = 'IgnoreWhenOnlyCurrent'; When = @{ Property = 'ScheduleInfo.expiration.type'; In = @('afterDateTime', 'afterDuration') } }
+                @{ Type = 'IgnoreEndedWhenOnlyDesired'; Expiration = 'ScheduleInfo.expiration'; Start = 'ScheduleInfo.startDateTime' }
             )
         }
+    }
+
+    hidden [System.Object[]] FindPrincipalIds()
+    {
+        $escapedPrincipal = $this.Principal -replace "'", "''"
+        if ($this.PrincipalType -eq 'User')
+        {
+            Write-Verbose -Message "Retrieving Principal by UserPrincipalName {$($this.Principal)}"
+            return (Get-AzADUser -UserPrincipalName $escapedPrincipal -ErrorAction SilentlyContinue).Id
+        }
+
+        if ($this.PrincipalType -eq 'Group')
+        {
+            Write-Verbose -Message "Retrieving Principal by DisplayName {$($this.Principal)}"
+            return (Get-AzADGroup -DisplayName $escapedPrincipal -ErrorAction SilentlyContinue).Id
+        }
+
+        if ($this.PrincipalType -eq 'ServicePrincipal')
+        {
+            Write-Verbose -Message "Retrieving Principal by DisplayName {$($this.Principal)}"
+            return (Get-AzADServicePrincipal -DisplayName $escapedPrincipal -ErrorAction SilentlyContinue).Id
+        }
+
+        return $null
+    }
+
+    hidden [System.Boolean] TestRequestHistoryEnded()
+    {
+        $principalId = $this.FindPrincipalIds() | Select-Object -First 1
+        $roleDefinitionId = (Get-AzRoleDefinition -Name $this.RoleDefinition -ErrorAction SilentlyContinue | Select-Object -First 1).Id
+        if ([System.String]::IsNullOrEmpty($principalId) -or [System.String]::IsNullOrEmpty($roleDefinitionId))
+        {
+            return $false
+        }
+
+        try
+        {
+            [System.Object[]] $requests = Get-AzRoleEligibilityScheduleRequest -Scope $this.DirectoryScopeId `
+                -Filter "principalId eq '$principalId'" `
+                -ErrorAction Stop
+        }
+        catch
+        {
+            Write-Warning -Message "The request history of the Azure role eligibility schedule for principal {$($this.Principal)} and role {$($this.RoleDefinition)} could not be read. Reading it needs the Microsoft.Authorization/roleEligibilityScheduleRequests/read permission. The schedule counts as not ended. Error: $($_.Exception.Message)"
+            return $false
+        }
+
+        $scope = $this.DirectoryScopeId
+        [System.Object[]] $scopeRequests = $requests | Where-Object -FilterScript {
+            $_.Scope -eq $scope -and
+            $null -ne $_.RoleDefinitionId -and
+            $_.RoleDefinitionId.Split('/')[-1] -eq $roleDefinitionId
+        }
+        $schedule = [M365DSCResourceBase]::FindGrantedAzureRequestSchedule($scopeRequests)
+        return $null -ne $schedule -and [M365DSCResourceBase]::TestScheduleEnded($schedule)
     }
 }
 

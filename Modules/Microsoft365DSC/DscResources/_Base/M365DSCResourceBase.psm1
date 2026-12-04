@@ -1227,7 +1227,7 @@ class M365DSCResourceBase
             Where-Object -FilterScript {
                 $status = [System.String]$_.Status
                 ($_.Action -in $grantActions -or $_.Action -eq 'adminRemove') -and
-                $status -notin @('Canceled', 'Denied', 'Failed') -and
+                $status -notin @('AdminDenied', 'Canceled', 'Denied', 'Failed', 'FailedAsResourceIsLocked', 'Invalid', 'TimedOut') -and
                 -not $status.StartsWith('Pending', [System.StringComparison]::OrdinalIgnoreCase)
             } |
             Sort-Object -Property { [M365DSCResourceBase]::ConvertToDateTimeOffset($_.CreatedDateTime) } -Descending |
@@ -1251,6 +1251,27 @@ class M365DSCResourceBase
             StartDateTime = $start
             Expiration    = $latest.ScheduleInfo.Expiration
         }
+    }
+
+    hidden static [System.Object] FindGrantedAzureRequestSchedule([System.Object[]] $Requests)
+    {
+        [System.Object[]] $graphShapedRequests = $Requests | ForEach-Object -Process {
+            @{
+                Action          = $_.RequestType
+                Status          = $_.Status
+                CreatedDateTime = $_.CreatedOn
+                ScheduleInfo    = @{
+                    StartDateTime = $_.ScheduleInfoStartDateTime
+                    Expiration    = @{
+                        Type        = $_.ExpirationType
+                        Duration    = $_.ExpirationDuration
+                        EndDateTime = $_.ExpirationEndDateTime
+                    }
+                }
+            }
+        }
+
+        return [M365DSCResourceBase]::FindGrantedRequestSchedule($graphShapedRequests)
     }
 
     # Warns that the resource is deprecated, names its replacement and, when given, a link with more information.

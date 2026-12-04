@@ -51,12 +51,16 @@ To manage Azure PIM role eligibility schedules, you need one of the following:
 - **Owner** or **User Access Administrator** role at the appropriate Azure scope
 - Custom role with permissions:
   - `Microsoft.Authorization/roleEligibilityScheduleRequests/write`
+  - `Microsoft.Authorization/roleEligibilityScheduleRequests/read`
   - `Microsoft.Authorization/roleEligibilitySchedules/read`
   - `Microsoft.Authorization/roleDefinitions/read`
+
+Reading the request history needs `Microsoft.Authorization/roleEligibilityScheduleRequests/read`, which the **Reader** role includes. Without it the resource writes a warning and treats the schedule as not ended.
 
 ## Known Limitations
 
 - The resource creates new schedule requests rather than directly modifying existing schedules
+- A schedule that has ended is not created again. A schedule that expires `afterDuration` without a `StartDateTime` in `ScheduleInfo` counts as ended once its duration has passed since the start recorded on the latest request that granted it
 - Schedule changes may take a few minutes to propagate
 - Some built-in roles may have restrictions on eligibility assignments
 - Management group scope requires appropriate permissions at the management group level

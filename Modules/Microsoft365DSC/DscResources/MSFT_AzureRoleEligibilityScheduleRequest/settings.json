@@ -72,6 +72,7 @@
         "Get-AzManagementGroup",
         "Get-AzRoleDefinition",
         "Get-AzRoleEligibilitySchedule",
+        "Get-AzRoleEligibilityScheduleRequest",
         "New-AzRoleEligibilityScheduleRequest"
       ]
     }

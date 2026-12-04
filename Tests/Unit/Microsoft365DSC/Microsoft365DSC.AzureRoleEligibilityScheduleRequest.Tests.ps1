@@ -89,7 +89,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ScheduleInfo         = [MSFT_AzureRoleEligibilityScheduleRequestSchedule] @{
                         startDateTime             = '2023-09-01T02:40:44Z'
                         expiration = [MSFT_AzureRoleEligibilityScheduleRequestScheduleExpiration] @{
-                            endDateTime = '2025-10-31T02:40:09Z'
+                            endDateTime = '2099-10-31T02:40:09Z'
                             type        = 'afterDateTime'
                         }
                     }
@@ -223,7 +223,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ScheduleInfo         = [MSFT_AzureRoleEligibilityScheduleRequestSchedule] @{
                         startDateTime = '2023-09-01T02:40:44Z'
                         expiration = [MSFT_AzureRoleEligibilityScheduleRequestScheduleExpiration] @{
-                            endDateTime = '2025-10-31T02:40:09Z'
+                            endDateTime = '2099-10-31T02:40:09Z'
                             type        = 'afterDateTime'
                         }
                     }
@@ -258,7 +258,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ScheduleInfo         = [MSFT_AzureRoleEligibilityScheduleRequestSchedule] @{
                         startDateTime   = '2023-09-01T02:40:44Z'
                         expiration = [MSFT_AzureRoleEligibilityScheduleRequestScheduleExpiration] @{
-                            endDateTime = '2025-10-31T02:40:09Z'
+                            endDateTime = '2099-10-31T02:40:09Z'
                             type        = 'afterDateTime'
                         }
                     }
@@ -277,6 +277,210 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should throw when Principal lookup fails' {
                 { (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleRequest' -Property $testParams).Set() } | Should -Throw -ExpectedMessage "*Couldn't find Principal*"
+            }
+        }
+
+        Context -Name 'The instance has a duration without a start and the tenant lists it' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    DirectoryScopeId = '/subscriptions/12345678-1234-1234-1234-123456789012'
+                    Ensure           = 'Present'
+                    PrincipalType    = 'User'
+                    Principal        = 'John.Smith@contoso.com'
+                    RoleDefinition   = 'Owner'
+                    ScheduleInfo     = [MSFT_AzureRoleEligibilityScheduleRequestSchedule] @{
+                        expiration = [MSFT_AzureRoleEligibilityScheduleRequestScheduleExpiration] @{
+                            duration = 'P30D'
+                            type     = 'afterDuration'
+                        }
+                    }
+                    Credential       = $Credential
+                }
+
+                $Script:ScheduleStart = [System.DateTime]::UtcNow.AddDays(-10)
+                Mock -CommandName Get-AzRoleEligibilitySchedule -MockWith {
+                    return @{
+                        Name             = '12345-12345-12345-12345-12345'
+                        RoleDefinitionId = '/subscriptions/12345678-1234-1234-1234-123456789012/providers/Microsoft.Authorization/roleDefinitions/12345'
+                        Scope            = '/subscriptions/12345678-1234-1234-1234-123456789012'
+                        PrincipalId      = '123456'
+                        PrincipalType    = 'User'
+                        StartDateTime    = $Script:ScheduleStart
+                        EndDateTime      = $Script:ScheduleStart.AddDays(30)
+                    }
+                }
+            }
+
+            It 'Should return true from the Test method when the schedule ends the duration after its start' {
+                $Script:ScheduleStart = [System.DateTime]::UtcNow.AddDays(-10)
+                (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleRequest' -Property $testParams).Test() | Should -Be $true
+            }
+
+            It 'Should return true from the Test method and not update from the Set method when the schedule has ended' {
+                $Script:ScheduleStart = [System.DateTime]::UtcNow.AddDays(-60)
+                (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleRequest' -Property $testParams).Test() | Should -Be $true
+                (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleRequest' -Property $testParams).Set()
+                Should -Invoke -CommandName New-AzRoleEligibilityScheduleRequest -Exactly 0
+            }
+        }
+
+        Context -Name 'The instance has ended and the tenant no longer lists it' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    DirectoryScopeId = '/subscriptions/12345678-1234-1234-1234-123456789012'
+                    Ensure           = 'Present'
+                    PrincipalType    = 'User'
+                    Principal        = 'John.Smith@contoso.com'
+                    RoleDefinition   = 'Owner'
+                    ScheduleInfo     = [MSFT_AzureRoleEligibilityScheduleRequestSchedule] @{
+                        startDateTime = '2025-01-01T00:00:00Z'
+                        expiration    = [MSFT_AzureRoleEligibilityScheduleRequestScheduleExpiration] @{
+                            duration = 'P30D'
+                            type     = 'afterDuration'
+                        }
+                    }
+                    Credential       = $Credential
+                }
+
+                Mock -CommandName Get-AzRoleEligibilitySchedule -MockWith {
+                    return $null
+                }
+            }
+
+            It 'Should return true from the Test method and not create from the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleRequest' -Property $testParams).Test() | Should -Be $true
+                (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleRequest' -Property $testParams).Set()
+                Should -Invoke -CommandName New-AzRoleEligibilityScheduleRequest -Exactly 0
+            }
+        }
+
+        Context -Name 'The instance has a duration without a start and only the request history lists it' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    DirectoryScopeId = '/subscriptions/12345678-1234-1234-1234-123456789012'
+                    Ensure           = 'Present'
+                    PrincipalType    = 'User'
+                    Principal        = 'John.Smith@contoso.com'
+                    RoleDefinition   = 'Owner'
+                    ScheduleInfo     = [MSFT_AzureRoleEligibilityScheduleRequestSchedule] @{
+                        expiration = [MSFT_AzureRoleEligibilityScheduleRequestScheduleExpiration] @{
+                            duration = 'P30D'
+                            type     = 'afterDuration'
+                        }
+                    }
+                    Credential       = $Credential
+                }
+
+                Mock -CommandName Get-AzRoleEligibilitySchedule -MockWith {
+                    return $null
+                }
+
+                $Script:GrantStart = [System.DateTime]::UtcNow.AddDays(-60)
+                $Script:RemovedAfterGrant = $false
+                $Script:HistoryReadFails = $false
+                Mock -CommandName Get-AzRoleEligibilityScheduleRequest -MockWith {
+                    if ($Script:HistoryReadFails)
+                    {
+                        throw 'The client does not have authorization to perform action.'
+                    }
+
+                    $scope = '/subscriptions/12345678-1234-1234-1234-123456789012'
+                    $roleDefinitionId = "$scope/providers/Microsoft.Authorization/roleDefinitions/12345"
+                    $requests = @(
+                        @{
+                            Scope                     = $scope
+                            RoleDefinitionId          = $roleDefinitionId
+                            PrincipalId               = '123456'
+                            RequestType               = 'AdminAssign'
+                            Status                    = 'Provisioned'
+                            CreatedOn                 = $Script:GrantStart
+                            ScheduleInfoStartDateTime = $Script:GrantStart
+                            ExpirationType            = 'AfterDuration'
+                            ExpirationDuration        = 'P30D'
+                        }
+                        @{
+                            Scope            = $scope
+                            RoleDefinitionId = $roleDefinitionId
+                            PrincipalId      = '123456'
+                            RequestType      = 'SelfActivate'
+                            Status           = 'Provisioned'
+                            CreatedOn        = $Script:GrantStart.AddDays(1)
+                        }
+                        @{
+                            Scope            = "$scope/resourceGroups/rg-001"
+                            RoleDefinitionId = $roleDefinitionId
+                            PrincipalId      = '123456'
+                            RequestType      = 'AdminRemove'
+                            Status           = 'Revoked'
+                            CreatedOn        = $Script:GrantStart.AddDays(2)
+                        }
+                        @{
+                            Scope            = $scope
+                            RoleDefinitionId = $roleDefinitionId
+                            PrincipalId      = '123456'
+                            RequestType      = 'AdminRemove'
+                            Status           = 'AdminDenied'
+                            CreatedOn        = $Script:GrantStart.AddDays(3)
+                        }
+                    )
+                    if ($Script:RemovedAfterGrant)
+                    {
+                        $requests += @{
+                            Scope            = $scope
+                            RoleDefinitionId = $roleDefinitionId
+                            PrincipalId      = '123456'
+                            RequestType      = 'AdminRemove'
+                            Status           = 'Revoked'
+                            CreatedOn        = $Script:GrantStart.AddDays(4)
+                        }
+                    }
+                    return $requests
+                }
+
+                Mock -CommandName Write-Warning -MockWith {
+                }
+            }
+
+            It 'Should return true from the Test method and not create from the Set method when the granted duration has passed' {
+                $Script:GrantStart = [System.DateTime]::UtcNow.AddDays(-60)
+                $Script:RemovedAfterGrant = $false
+                $Script:HistoryReadFails = $false
+                (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleRequest' -Property $testParams).Test() | Should -Be $true
+                (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleRequest' -Property $testParams).Set()
+                Should -Invoke -CommandName New-AzRoleEligibilityScheduleRequest -Exactly 0
+                Should -Invoke -CommandName Get-AzRoleEligibilityScheduleRequest -ParameterFilter {
+                    $Scope -eq '/subscriptions/12345678-1234-1234-1234-123456789012' -and $Filter -eq "principalId eq '123456'"
+                }
+            }
+
+            It 'Should create the instance from the Set method when the granted duration lies ahead' {
+                $Script:GrantStart = [System.DateTime]::UtcNow.AddDays(-10)
+                $Script:RemovedAfterGrant = $false
+                $Script:HistoryReadFails = $false
+                (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleRequest' -Property $testParams).Test() | Should -Be $false
+                (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleRequest' -Property $testParams).Set()
+                Should -Invoke -CommandName New-AzRoleEligibilityScheduleRequest -Exactly 1
+            }
+
+            It 'Should create the instance from the Set method when a removal followed the grant' {
+                $Script:GrantStart = [System.DateTime]::UtcNow.AddDays(-60)
+                $Script:RemovedAfterGrant = $true
+                $Script:HistoryReadFails = $false
+                (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleRequest' -Property $testParams).Test() | Should -Be $false
+                (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleRequest' -Property $testParams).Set()
+                Should -Invoke -CommandName New-AzRoleEligibilityScheduleRequest -Exactly 1
+            }
+
+            It 'Should warn, report drift and create the instance when the request history cannot be read' {
+                $Script:GrantStart = [System.DateTime]::UtcNow.AddDays(-60)
+                $Script:RemovedAfterGrant = $false
+                $Script:HistoryReadFails = $true
+                (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleRequest' -Property $testParams).Test() | Should -Be $false
+                { (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleRequest' -Property $testParams).Set() } | Should -Not -Throw
+                Should -Invoke -CommandName New-AzRoleEligibilityScheduleRequest -Exactly 1
+                Should -Invoke -CommandName Write-Warning -ParameterFilter {
+                    $Message -like '*Microsoft.Authorization/roleEligibilityScheduleRequests/read*'
+                }
             }
         }
 

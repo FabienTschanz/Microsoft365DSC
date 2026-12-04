@@ -257,6 +257,19 @@ function Get-AzRoleAssignmentSchedule
         $Filter
     )
 }
+function Get-AzRoleAssignmentScheduleRequest
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Scope,
+
+        [Parameter()]
+        [System.String]
+        $Filter
+    )
+}
 function Get-AzRoleDefinition
 {
     [CmdletBinding()]
@@ -279,6 +292,19 @@ function Get-AzRoleDefinition
     )
 }
 function Get-AzRoleEligibilitySchedule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $Scope,
+
+        [Parameter()]
+        [System.String]
+        $Filter
+    )
+}
+function Get-AzRoleEligibilityScheduleRequest
 {
     [CmdletBinding()]
     param(
