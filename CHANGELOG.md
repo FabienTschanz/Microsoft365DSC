@@ -3,6 +3,7 @@
 # UNRELEASED
 
 * AADGroupEligibilitySchedule
+  * Fixed drift on an active duration schedule.
   * Fixed `Set()` recreating an ended duration schedule the tenant no longer lists.
 * AADRoleAssignmentScheduleRequest
   * Fixed `Set()` recreating an ended duration schedule the tenant no longer lists.

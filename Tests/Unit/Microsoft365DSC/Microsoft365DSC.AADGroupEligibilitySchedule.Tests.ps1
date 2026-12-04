@@ -530,6 +530,72 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'The AADGroupEligibilitySchedule has a duration without a start and the live schedule is active' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    AccessId         = 'member'
+                    MemberType       = 'direct'
+                    GroupDisplayName = 'FakeStringValue'
+                    Principal        = 'John.Smith@contoso.com'
+                    PrincipalType    = 'User'
+                    ScheduleInfo     = ([MSFT_MicrosoftGraphrequestSchedule] @{
+                            Expiration = ([MSFT_MicrosoftGraphExpirationPattern] @{
+                                    Duration = 'PT5M'
+                                    Type     = 'afterDuration'
+                                })
+                        })
+                    Ensure           = 'Present'
+                    Credential       = $Credential
+                }
+                $Script:LiveScheduleStart = [System.DateTime]::UtcNow.AddMinutes(-1)
+                Mock -CommandName Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilitySchedule -MockWith {
+                    return @{
+                        Id            = 'GroupFakeId_member_FakeId'
+                        AccessId      = 'member'
+                        MemberType    = 'direct'
+                        PrincipalId   = 'UserFakeId'
+                        PrincipalType = 'User'
+                        GroupId       = 'GroupFakeId'
+                        Status        = 'Provisioned'
+                        ScheduleInfo  = @{
+                            StartDateTime = $Script:LiveScheduleStart
+                            Expiration    = @{
+                                EndDateTime = $Script:LiveScheduleStart.AddMinutes(5)
+                                Type        = 'afterDateTime'
+                            }
+                        }
+                    }
+                }
+                Mock -CommandName Get-MgUser -MockWith {
+                    return @{
+                        Id                = 'UserFakeId'
+                        UserPrincipalName = 'John.Smith@contoso.com'
+                    }
+                }
+                Mock -CommandName Get-MgGroup -MockWith {
+                    return @{
+                        Id          = 'GroupFakeId'
+                        DisplayName = 'FakeStringValue'
+                    }
+                } -ParameterFilter { $Filter -eq "DisplayName eq 'FakeStringValue'" }
+                Mock -CommandName Get-MgBetaDirectoryObjectById -MockWith {
+                    return @{
+                        '@odata.type'     = '#microsoft.graph.user'
+                        userPrincipalName = 'John.Smith@contoso.com'
+                    }
+                }
+            }
+
+            It 'Should return true from the Test method when the live end matches the duration' {
+                (New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Test() | Should -Be $true
+            }
+
+            It 'Should return false from the Test method when the live end differs from the duration' {
+                $testParams.ScheduleInfo.Expiration.Duration = 'PT30M'
+                (New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Test() | Should -Be $false
+            }
+        }
+
         Context -Name "The AADGroupEligibilitySchedule exists and values are NOT in the desired state" -Fixture {
             BeforeAll {
                 $testParams = @{
