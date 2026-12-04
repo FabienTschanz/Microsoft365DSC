@@ -684,9 +684,17 @@ class AADRoleAssignmentScheduleRequest : M365DSCResourceBase
             return $false
         }
 
-        [System.Object[]] $requests = Get-MgBetaRoleManagementDirectoryRoleAssignmentScheduleRequest -All `
-            -Filter "principalId eq '$principalId' and roleDefinitionId eq '$roleDefinitionId' and directoryScopeId eq '$($this.DirectoryScopeId)'" `
-            -ErrorAction Stop
+        try
+        {
+            [System.Object[]] $requests = Get-MgBetaRoleManagementDirectoryRoleAssignmentScheduleRequest -All `
+                -Filter "principalId eq '$principalId' and roleDefinitionId eq '$roleDefinitionId' and directoryScopeId eq '$($this.DirectoryScopeId)'" `
+                -ErrorAction Stop
+        }
+        catch
+        {
+            Write-Warning -Message "The request history of the role assignment schedule for principal {$($this.Principal)} and role {$($this.RoleDefinition)} could not be read. Reading it needs the RoleAssignmentSchedule.ReadWrite.Directory permission. The schedule counts as not ended. Error: $($_.Exception.Message)"
+            return $false
+        }
 
         $schedule = [M365DSCResourceBase]::FindGrantedRequestSchedule($requests)
         return $null -ne $schedule -and [M365DSCResourceBase]::TestScheduleEnded($schedule)

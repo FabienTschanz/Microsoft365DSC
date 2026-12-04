@@ -778,9 +778,17 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
             return $false
         }
 
-        [System.Object[]] $requests = Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -All `
-            -Filter "groupId eq '$groupIdValue' and principalId eq '$principalId'" `
-            -ErrorAction Stop
+        try
+        {
+            [System.Object[]] $requests = Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -All `
+                -Filter "groupId eq '$groupIdValue' and principalId eq '$principalId'" `
+                -ErrorAction Stop
+        }
+        catch
+        {
+            Write-Warning -Message "The request history of the group eligibility schedule for principal {$($this.Principal)} in group {$($this.GroupDisplayName)} could not be read. Reading it needs the PrivilegedEligibilitySchedule.Read.AzureADGroup permission. The schedule counts as not ended. Error: $($_.Exception.Message)"
+            return $false
+        }
 
         $accessIdValue = $this.AccessId
         [System.Object[]] $accessRequests = $requests | Where-Object -FilterScript { $_.AccessId -eq $accessIdValue }

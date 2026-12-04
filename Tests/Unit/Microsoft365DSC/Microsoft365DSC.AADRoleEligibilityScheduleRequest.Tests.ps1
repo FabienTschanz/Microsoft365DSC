@@ -238,6 +238,23 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'AADRoleEligibilityScheduleRequest' -Property $testParams).Set()
                 Should -Invoke -CommandName New-MgBetaRoleManagementDirectoryRoleEligibilityScheduleRequest -Exactly 1
             }
+
+            It 'Should warn, report drift and create the instance when the request history cannot be read' {
+                $Script:GrantStart = [System.DateTime]::UtcNow.AddDays(-60)
+                $Script:RemovedAfterGrant = $false
+                Mock -CommandName Get-MgBetaRoleManagementDirectoryRoleEligibilityScheduleRequest -MockWith {
+                    throw 'Insufficient privileges to complete the operation.'
+                }
+                Mock -CommandName Write-Warning -MockWith {
+                }
+
+                (New-M365DSCResourceInstance -ResourceName 'AADRoleEligibilityScheduleRequest' -Property $testParams).Test() | Should -Be $false
+                { (New-M365DSCResourceInstance -ResourceName 'AADRoleEligibilityScheduleRequest' -Property $testParams).Set() } | Should -Not -Throw
+                Should -Invoke -CommandName New-MgBetaRoleManagementDirectoryRoleEligibilityScheduleRequest -Exactly 1
+                Should -Invoke -CommandName Write-Warning -ParameterFilter {
+                    $Message -like '*RoleEligibilitySchedule.ReadWrite.Directory*'
+                }
+            }
         }
 
         Context -Name 'The instance exists but it SHOULD NOT' -Fixture {

@@ -321,6 +321,23 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Set()
                 Should -Invoke -CommandName New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -Exactly 1
             }
+
+            It 'Should warn, report drift and create the instance when the request history cannot be read' {
+                $Script:GrantStart = [System.DateTime]::UtcNow.AddDays(-60)
+                $Script:RemovedAfterGrant = $false
+                Mock -CommandName Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -MockWith {
+                    throw 'Insufficient privileges to complete the operation.'
+                }
+                Mock -CommandName Write-Warning -MockWith {
+                }
+
+                (New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Test() | Should -Be $false
+                { (New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Set() } | Should -Not -Throw
+                Should -Invoke -CommandName New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -Exactly 1
+                Should -Invoke -CommandName Write-Warning -ParameterFilter {
+                    $Message -like '*PrivilegedEligibilitySchedule.Read.AzureADGroup*'
+                }
+            }
         }
 
         Context -Name "The AADGroupEligibilitySchedule exists but it SHOULD NOT" -Fixture {
