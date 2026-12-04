@@ -1248,6 +1248,7 @@ class M365DSCResourceBase
         }
 
         return @{
+            Id            = $latest.Id
             StartDateTime = $start
             Expiration    = $latest.ScheduleInfo.Expiration
         }
@@ -1257,6 +1258,7 @@ class M365DSCResourceBase
     {
         [System.Object[]] $graphShapedRequests = $Requests | ForEach-Object -Process {
             @{
+                Id              = $_.Name
                 Action          = $_.RequestType
                 Status          = $_.Status
                 CreatedDateTime = $_.CreatedOn

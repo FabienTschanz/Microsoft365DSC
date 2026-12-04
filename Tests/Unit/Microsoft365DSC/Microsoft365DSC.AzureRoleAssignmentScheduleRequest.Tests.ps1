@@ -486,6 +486,68 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'The instance has a duration without a start and the tenant still lists it without an end' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    DirectoryScopeId = '/subscriptions/12345678-1234-1234-1234-123456789012'
+                    Ensure           = 'Present'
+                    PrincipalType    = 'User'
+                    Principal        = 'John.Smith@contoso.com'
+                    RoleDefinition   = 'Owner'
+                    ScheduleInfo     = [MSFT_AzureRoleAssignmentScheduleRequestSchedule] @{
+                        expiration = [MSFT_AzureRoleAssignmentScheduleRequestScheduleExpiration] @{
+                            duration = 'PT5M'
+                            type     = 'afterDuration'
+                        }
+                    }
+                    Credential       = $Credential
+                }
+
+                $Script:GrantStart = [System.DateTime]::UtcNow.AddMinutes(-7)
+                $Script:ListedScheduleName = 'grant-request-1'
+                Mock -CommandName Get-AzRoleAssignmentSchedule -MockWith {
+                    return @{
+                        Name             = $Script:ListedScheduleName
+                        RoleDefinitionId = '/subscriptions/12345678-1234-1234-1234-123456789012/providers/Microsoft.Authorization/roleDefinitions/12345'
+                        Scope            = '/subscriptions/12345678-1234-1234-1234-123456789012'
+                        PrincipalId      = '123456'
+                        PrincipalType    = 'User'
+                        StartDateTime    = $Script:GrantStart
+                        EndDateTime      = $null
+                    }
+                }
+
+                Mock -CommandName Get-AzRoleAssignmentScheduleRequest -MockWith {
+                    return @(
+                        @{
+                            Name                      = 'grant-request-1'
+                            Scope                     = '/subscriptions/12345678-1234-1234-1234-123456789012'
+                            RoleDefinitionId          = '/subscriptions/12345678-1234-1234-1234-123456789012/providers/Microsoft.Authorization/roleDefinitions/12345'
+                            PrincipalId               = '123456'
+                            RequestType               = 'AdminAssign'
+                            Status                    = 'Provisioned'
+                            CreatedOn                 = $Script:GrantStart
+                            ScheduleInfoStartDateTime = $Script:GrantStart
+                            ExpirationType            = 'AfterDuration'
+                            ExpirationDuration        = 'PT5M'
+                        }
+                    )
+                }
+            }
+
+            It 'Should return true from the Test method and not update from the Set method when the listed schedule is the ended grant' {
+                $Script:ListedScheduleName = 'grant-request-1'
+                (New-M365DSCResourceInstance -ResourceName 'AzureRoleAssignmentScheduleRequest' -Property $testParams).Test() | Should -Be $true
+                (New-M365DSCResourceInstance -ResourceName 'AzureRoleAssignmentScheduleRequest' -Property $testParams).Set()
+                Should -Invoke -CommandName New-AzRoleAssignmentScheduleRequest -Exactly 0
+            }
+
+            It 'Should return false from the Test method when the listed schedule is another grant without an end' {
+                $Script:ListedScheduleName = 'permanent-grant'
+                (New-M365DSCResourceInstance -ResourceName 'AzureRoleAssignmentScheduleRequest' -Property $testParams).Test() | Should -Be $false
+            }
+        }
+
         Context -Name 'Management Group scope - The instance should exist but it DOES NOT' -Fixture {
             BeforeAll {
                 $Script:RoleDefinitions = $null

@@ -66,6 +66,7 @@ Reading the request history needs `Microsoft.Authorization/roleAssignmentSchedul
 
 - The resource creates new schedule requests rather than directly modifying existing schedules
 - A schedule that has ended is not created again. A schedule that expires `afterDuration` without a `StartDateTime` in `ScheduleInfo` counts as ended once its duration has passed since the start recorded on the latest request that granted it
+- Azure lists an ended schedule without an end for a few minutes. The resource treats it as ended when it is the schedule of that latest request
 - Schedule changes may take a few minutes to propagate
 - Some built-in roles may have restrictions on assignments
 - Management group scope requires appropriate permissions at the management group level

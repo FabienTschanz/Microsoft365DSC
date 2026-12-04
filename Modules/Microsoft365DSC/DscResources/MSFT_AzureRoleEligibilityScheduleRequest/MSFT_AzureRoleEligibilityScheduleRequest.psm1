@@ -353,9 +353,18 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
 
         if ($this.Ensure -ne 'Absent' -and $currentInstance.Ensure -eq 'Absent' -and
             [M365DSCResourceBase]::TestDurationWithoutStart($this.ScheduleInfo) -and
-            $this.TestRequestHistoryEnded())
+            $this.TestRequestHistoryEnded(''))
         {
             Write-Verbose -Message "The Azure role eligibility schedule for principal {$($this.Principal)} and role {$($this.RoleDefinition)} has ended according to its request history. It is not created again."
+            return
+        }
+
+        if ($this.Ensure -ne 'Absent' -and $currentInstance.Ensure -eq 'Present' -and
+            [M365DSCResourceBase]::TestDurationWithoutStart($this.ScheduleInfo) -and
+            $currentInstance.ScheduleInfo.expiration.type -eq 'noExpiration' -and
+            $this.TestRequestHistoryEnded($currentInstance.Id))
+        {
+            Write-Verbose -Message "The Azure role eligibility schedule for principal {$($this.Principal)} and role {$($this.RoleDefinition)} has ended according to its request history and the tenant still lists it without an end. It is not updated."
             return
         }
 
@@ -443,9 +452,16 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
                 return $true
             }
 
-            if ($currentInstance.Ensure -eq 'Absent' -and $this.TestRequestHistoryEnded())
+            if ($currentInstance.Ensure -eq 'Absent' -and $this.TestRequestHistoryEnded(''))
             {
                 Write-Verbose -Message "The Azure role eligibility schedule for principal {$($this.Principal)} and role {$($this.RoleDefinition)} has ended according to its request history. It is in the desired state."
+                return $true
+            }
+
+            if ($currentInstance.Ensure -eq 'Present' -and $currentInstance.ScheduleInfo.expiration.type -eq 'noExpiration' -and
+                $this.TestRequestHistoryEnded($currentInstance.Id))
+            {
+                Write-Verbose -Message "The Azure role eligibility schedule for principal {$($this.Principal)} and role {$($this.RoleDefinition)} has ended according to its request history and the tenant still lists it without an end. It is in the desired state."
                 return $true
             }
         }
@@ -783,7 +799,7 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
         return $null
     }
 
-    hidden [System.Boolean] TestRequestHistoryEnded()
+    hidden [System.Boolean] TestRequestHistoryEnded([System.String] $ListedScheduleId)
     {
         $principalId = $this.FindPrincipalIds() | Select-Object -First 1
         $roleDefinitionId = (Get-AzRoleDefinition -Name $this.RoleDefinition -ErrorAction SilentlyContinue | Select-Object -First 1).Id
@@ -811,7 +827,8 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
             $_.RoleDefinitionId.Split('/')[-1] -eq $roleDefinitionId
         }
         $schedule = [M365DSCResourceBase]::FindGrantedAzureRequestSchedule($scopeRequests)
-        return $null -ne $schedule -and [M365DSCResourceBase]::TestScheduleEnded($schedule)
+        return $null -ne $schedule -and [M365DSCResourceBase]::TestScheduleEnded($schedule) -and
+            ([System.String]::IsNullOrEmpty($ListedScheduleId) -or $schedule.Id -eq $ListedScheduleId)
     }
 }
 
