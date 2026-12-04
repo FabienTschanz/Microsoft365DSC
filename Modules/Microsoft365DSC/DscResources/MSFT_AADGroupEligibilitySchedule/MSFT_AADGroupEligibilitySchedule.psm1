@@ -787,7 +787,7 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
         }
         catch
         {
-            Write-Warning -Message "The request history of the group eligibility schedule for principal {$($this.Principal)} in group {$($this.GroupDisplayName)} could not be read. Reading it needs the PrivilegedEligibilitySchedule.Read.AzureADGroup permission. The schedule counts as not ended. Error: $($_.Exception.Message)"
+            Write-Warning -Message "The request history of the group eligibility schedule for principal {$($this.Principal)} in group {$($this.GroupDisplayName)} could not be read. Reading it needs the PrivilegedEligibilitySchedule.ReadWrite.AzureADGroup permission. The schedule counts as not ended. Error: $($_.Exception.Message)"
             return $false
         }
 

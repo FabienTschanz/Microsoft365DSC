@@ -335,7 +335,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 { (New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Set() } | Should -Not -Throw
                 Should -Invoke -CommandName New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -Exactly 1
                 Should -Invoke -CommandName Write-Warning -ParameterFilter {
-                    $Message -like '*PrivilegedEligibilitySchedule.Read.AzureADGroup*'
+                    $Message -like '*PrivilegedEligibilitySchedule.ReadWrite.AzureADGroup*'
                 }
             }
         }
