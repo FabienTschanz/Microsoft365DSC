@@ -1921,6 +1921,22 @@
       }
     ]
   },
+  "Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.Governance",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/identityGovernance/privilegedAccess/group/eligibilityScheduleRequests/{privilegedAccessGroupEligibilityScheduleRequest-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/identityGovernance/privilegedAccess/group/eligibilityScheduleRequests",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaIdentityProvider": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.SignIns",
     "ApiVersion": "beta",
@@ -2668,6 +2684,22 @@
       }
     ]
   },
+  "Get-MgBetaRoleManagementDirectoryRoleAssignmentScheduleRequest": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.Governance",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/roleManagement/directory/roleAssignmentScheduleRequests/{unifiedRoleAssignmentScheduleRequest-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/roleManagement/directory/roleAssignmentScheduleRequests",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaRoleManagementDirectoryRoleDefinition": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.Governance",
     "ApiVersion": "beta",
@@ -2696,6 +2728,22 @@
       {
         "Method": "GET",
         "URI": "/roleManagement/directory/roleEligibilitySchedules",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaRoleManagementDirectoryRoleEligibilityScheduleRequest": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.Governance",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/roleManagement/directory/roleEligibilityScheduleRequests/{unifiedRoleEligibilityScheduleRequest-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/roleManagement/directory/roleEligibilityScheduleRequests",
         "ApiVersion": "beta"
       }
     ]

@@ -12479,6 +12479,100 @@ function Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilitySchedule
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/identityGovernance/privilegedAccess/group/eligibilitySchedules" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $PrivilegedAccessGroupEligibilityScheduleRequestId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('PrivilegedAccessGroupEligibilityScheduleRequestId') -and [System.String]::IsNullOrEmpty($PrivilegedAccessGroupEligibilityScheduleRequestId)) { Write-Error -Message "Cannot bind argument to parameter 'PrivilegedAccessGroupEligibilityScheduleRequestId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('PrivilegedAccessGroupEligibilityScheduleRequestId') -and -not [System.String]::IsNullOrEmpty($PrivilegedAccessGroupEligibilityScheduleRequestId)) { "/beta/identityGovernance/privilegedAccess/group/eligibilityScheduleRequests/$($PrivilegedAccessGroupEligibilityScheduleRequestId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/identityGovernance/privilegedAccess/group/eligibilityScheduleRequests" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaIdentityProvider
 {
     [CmdletBinding()]
@@ -16642,6 +16736,100 @@ function Get-MgBetaRoleManagementDirectoryRoleAssignmentSchedule
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/roleManagement/directory/roleAssignmentSchedules" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaRoleManagementDirectoryRoleAssignmentScheduleRequest
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $UnifiedRoleAssignmentScheduleRequestId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('UnifiedRoleAssignmentScheduleRequestId') -and [System.String]::IsNullOrEmpty($UnifiedRoleAssignmentScheduleRequestId)) { Write-Error -Message "Cannot bind argument to parameter 'UnifiedRoleAssignmentScheduleRequestId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('UnifiedRoleAssignmentScheduleRequestId') -and -not [System.String]::IsNullOrEmpty($UnifiedRoleAssignmentScheduleRequestId)) { "/beta/roleManagement/directory/roleAssignmentScheduleRequests/$($UnifiedRoleAssignmentScheduleRequestId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/roleManagement/directory/roleAssignmentScheduleRequests" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaRoleManagementDirectoryRoleDefinition
 {
     [CmdletBinding()]
@@ -16828,6 +17016,100 @@ function Get-MgBetaRoleManagementDirectoryRoleEligibilitySchedule
     if ($PSBoundParameters.ContainsKey('UnifiedRoleEligibilityScheduleId') -and [System.String]::IsNullOrEmpty($UnifiedRoleEligibilityScheduleId)) { Write-Error -Message "Cannot bind argument to parameter 'UnifiedRoleEligibilityScheduleId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
     $singleItemUri = if ($PSBoundParameters.ContainsKey('UnifiedRoleEligibilityScheduleId') -and -not [System.String]::IsNullOrEmpty($UnifiedRoleEligibilityScheduleId)) { "/beta/roleManagement/directory/roleEligibilitySchedules/$($UnifiedRoleEligibilityScheduleId)" } else { $null }
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/roleManagement/directory/roleEligibilitySchedules" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaRoleManagementDirectoryRoleEligibilityScheduleRequest
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $UnifiedRoleEligibilityScheduleRequestId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('UnifiedRoleEligibilityScheduleRequestId') -and [System.String]::IsNullOrEmpty($UnifiedRoleEligibilityScheduleRequestId)) { Write-Error -Message "Cannot bind argument to parameter 'UnifiedRoleEligibilityScheduleRequestId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('UnifiedRoleEligibilityScheduleRequestId') -and -not [System.String]::IsNullOrEmpty($UnifiedRoleEligibilityScheduleRequestId)) { "/beta/roleManagement/directory/roleEligibilityScheduleRequests/$($UnifiedRoleEligibilityScheduleRequestId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/roleManagement/directory/roleEligibilityScheduleRequests" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
 function Get-MgBetaRoleManagementEntitlementManagementRoleAssignment
@@ -56498,6 +56780,7 @@ Export-ModuleMember -Function @(
     'Get-MgBetaIdentityGovernanceLifecycleWorkflowSetting',
     'Get-MgBetaIdentityGovernanceLifecycleWorkflowTask',
     'Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilitySchedule',
+    'Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest',
     'Get-MgBetaIdentityProvider',
     'Get-MgBetaIdentityUserFlowAttribute',
     'Get-MgBetaNetworkAccessConnectivityRemoteNetwork',
@@ -56550,8 +56833,10 @@ Export-ModuleMember -Function @(
     'Get-MgBetaRoleManagementCloudPcRoleDefinition',
     'Get-MgBetaRoleManagementDirectoryRoleAssignment',
     'Get-MgBetaRoleManagementDirectoryRoleAssignmentSchedule',
+    'Get-MgBetaRoleManagementDirectoryRoleAssignmentScheduleRequest',
     'Get-MgBetaRoleManagementDirectoryRoleDefinition',
     'Get-MgBetaRoleManagementDirectoryRoleEligibilitySchedule',
+    'Get-MgBetaRoleManagementDirectoryRoleEligibilityScheduleRequest',
     'Get-MgBetaRoleManagementEntitlementManagementRoleAssignment',
     'Get-MgBetaRoleManagementEntitlementManagementRoleDefinition',
     'Get-MgBetaServicePrincipal',
