@@ -143,6 +143,7 @@
       "cmdlets": [
         "Get-MgBetaRoleManagementDirectoryRoleDefinition",
         "Get-MgBetaRoleManagementDirectoryRoleEligibilitySchedule",
+        "Get-MgBetaRoleManagementDirectoryRoleEligibilityScheduleRequest",
         "New-MgBetaRoleManagementDirectoryRoleEligibilityScheduleRequest"
       ]
     },

@@ -126,6 +126,7 @@
       "module": "Microsoft.Graph.Beta.Identity.Governance",
       "cmdlets": [
         "Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilitySchedule",
+        "Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest",
         "New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest"
       ]
     },

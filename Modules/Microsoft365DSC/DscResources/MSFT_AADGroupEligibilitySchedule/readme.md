@@ -4,4 +4,4 @@
 
 Azure AD Group Eligibility Schedule
 
-**Please note:** A schedule that expires `afterDuration` without a `StartDateTime` in `ScheduleInfo` is created again each time it ends and the tenant no longer lists it. Set a start date to keep an ended schedule from being created again.
+**Please note:** A schedule that expires `afterDuration` without a `StartDateTime` in `ScheduleInfo` counts as ended once its duration has passed since the start Graph recorded on the latest request that granted it.

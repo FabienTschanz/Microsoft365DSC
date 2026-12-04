@@ -238,6 +238,91 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'The AADGroupEligibilitySchedule has a duration without a start and only the request history lists it' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    Id               = 'FakeId'
+                    AccessId         = 'member'
+                    MemberType       = 'direct'
+                    GroupDisplayName = 'FakeStringValue'
+                    Principal        = 'FakeGroup'
+                    PrincipalType    = 'group'
+                    ScheduleInfo     = [MSFT_MicrosoftGraphrequestSchedule] @{
+                        Expiration = [MSFT_MicrosoftGraphExpirationPattern] @{
+                            Duration = 'P30D'
+                            Type     = 'afterDuration'
+                        }
+                    }
+                    Ensure           = 'Present'
+                    Credential       = $Credential
+                }
+
+                Mock -CommandName Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilitySchedule -MockWith {
+                    return $null
+                }
+
+                $Script:GrantStart = [System.DateTime]::UtcNow.AddDays(-60)
+                $Script:RemovedAfterGrant = $false
+                Mock -CommandName Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -MockWith {
+                    $requests = @(
+                        @{
+                            AccessId        = 'member'
+                            Action          = 'adminAssign'
+                            Status          = 'Provisioned'
+                            CreatedDateTime = $Script:GrantStart
+                            ScheduleInfo    = @{
+                                StartDateTime = $Script:GrantStart
+                                Expiration    = @{
+                                    Duration = 'P30D'
+                                    Type     = 'afterDuration'
+                                }
+                            }
+                        }
+                        @{
+                            AccessId        = 'owner'
+                            Action          = 'adminRemove'
+                            Status          = 'Revoked'
+                            CreatedDateTime = $Script:GrantStart.AddDays(1)
+                        }
+                    )
+                    if ($Script:RemovedAfterGrant)
+                    {
+                        $requests += @{
+                            AccessId        = 'member'
+                            Action          = 'adminRemove'
+                            Status          = 'Revoked'
+                            CreatedDateTime = $Script:GrantStart.AddDays(2)
+                        }
+                    }
+                    return $requests
+                }
+            }
+
+            It 'Should return true from the Test method and not create from the Set method when the granted duration has passed' {
+                $Script:GrantStart = [System.DateTime]::UtcNow.AddDays(-60)
+                $Script:RemovedAfterGrant = $false
+                (New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Test() | Should -Be $true
+                (New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Set()
+                Should -Invoke -CommandName New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -Exactly 0
+            }
+
+            It 'Should create the instance from the Set method when the granted duration lies ahead' {
+                $Script:GrantStart = [System.DateTime]::UtcNow.AddDays(-10)
+                $Script:RemovedAfterGrant = $false
+                (New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Test() | Should -Be $false
+                (New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Set()
+                Should -Invoke -CommandName New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -Exactly 1
+            }
+
+            It 'Should create the instance from the Set method when a removal followed the grant' {
+                $Script:GrantStart = [System.DateTime]::UtcNow.AddDays(-60)
+                $Script:RemovedAfterGrant = $true
+                (New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Test() | Should -Be $false
+                (New-M365DSCResourceInstance -ResourceName 'AADGroupEligibilitySchedule' -Property $testParams).Set()
+                Should -Invoke -CommandName New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -Exactly 1
+            }
+        }
+
         Context -Name "The AADGroupEligibilitySchedule exists but it SHOULD NOT" -Fixture {
             BeforeAll {
                 $testParams = @{

@@ -1,5 +1,14 @@
 ﻿# Change log for Microsoft365DSC
 
+# UNRELEASED
+
+* AADGroupEligibilitySchedule
+  * Fixed `Set()` recreating an ended duration schedule the tenant no longer lists.
+* AADRoleAssignmentScheduleRequest
+  * Fixed `Set()` recreating an ended duration schedule the tenant no longer lists.
+* AADRoleEligibilityScheduleRequest
+  * Fixed `Set()` recreating an ended duration schedule the tenant no longer lists.
+
 # 2.26.1202.1
 
 * AADAuthenticationRequirement

@@ -1220,6 +1220,39 @@ class M365DSCResourceBase
             $null -eq [M365DSCResourceBase]::ConvertToDateTimeOffset($ScheduleInfo.StartDateTime)
     }
 
+    hidden static [System.Object] FindGrantedRequestSchedule([System.Object[]] $Requests)
+    {
+        $grantActions = @('adminAssign', 'adminUpdate', 'adminExtend', 'adminRenew', 'selfExtend', 'selfRenew')
+        $latest = $Requests |
+            Where-Object -FilterScript {
+                $status = [System.String]$_.Status
+                ($_.Action -in $grantActions -or $_.Action -eq 'adminRemove') -and
+                $status -notin @('Canceled', 'Denied', 'Failed') -and
+                -not $status.StartsWith('Pending', [System.StringComparison]::OrdinalIgnoreCase)
+            } |
+            Sort-Object -Property { [M365DSCResourceBase]::ConvertToDateTimeOffset($_.CreatedDateTime) } -Descending |
+            Select-Object -First 1
+        if ($null -eq $latest -or $latest.Action -notin $grantActions)
+        {
+            return $null
+        }
+
+        $start = $latest.ScheduleInfo.StartDateTime
+        if ($null -eq [M365DSCResourceBase]::ConvertToDateTimeOffset($start))
+        {
+            $start = $latest.CompletedDateTime
+        }
+        if ($null -eq [M365DSCResourceBase]::ConvertToDateTimeOffset($start))
+        {
+            $start = $latest.CreatedDateTime
+        }
+
+        return @{
+            StartDateTime = $start
+            Expiration    = $latest.ScheduleInfo.Expiration
+        }
+    }
+
     # Warns that the resource is deprecated, names its replacement and, when given, a link with more information.
     hidden [void] WarnResourceDeprecated([System.String] $Replacement, [System.String] $InformationUrl)
     {

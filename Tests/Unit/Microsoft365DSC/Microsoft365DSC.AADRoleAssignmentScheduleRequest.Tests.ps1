@@ -161,6 +161,87 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'The instance has a duration without a start and only the request history lists it' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    DirectoryScopeId = '/'
+                    Ensure           = 'Present'
+                    PrincipalType    = 'User'
+                    Principal        = 'John.Smith@contoso.com'
+                    RoleDefinition   = 'Teams Communications Administrator'
+                    ScheduleInfo     = [MSFT_AADRoleAssignmentScheduleRequestSchedule] @{
+                        expiration = [MSFT_AADRoleAssignmentScheduleRequestScheduleExpiration] @{
+                            duration = 'P30D'
+                            type     = 'afterDuration'
+                        }
+                    }
+                    Credential       = $Credential
+                }
+
+                Mock -CommandName Get-MgBetaRoleManagementDirectoryRoleAssignmentSchedule -MockWith {
+                    return $null
+                }
+
+                $Script:GrantStart = [System.DateTime]::UtcNow.AddDays(-60)
+                $Script:RemovedAfterGrant = $false
+                Mock -CommandName Get-MgBetaRoleManagementDirectoryRoleAssignmentScheduleRequest -MockWith {
+                    $requests = @(
+                        @{
+                            Action            = 'adminAssign'
+                            Status            = 'Provisioned'
+                            CreatedDateTime   = $Script:GrantStart
+                            CompletedDateTime = $Script:GrantStart
+                            ScheduleInfo      = @{
+                                StartDateTime = $null
+                                Expiration    = @{
+                                    Duration = 'P30D'
+                                    Type     = 'afterDuration'
+                                }
+                            }
+                        }
+                        @{
+                            Action          = 'selfActivate'
+                            Status          = 'Provisioned'
+                            CreatedDateTime = $Script:GrantStart.AddDays(1)
+                        }
+                    )
+                    if ($Script:RemovedAfterGrant)
+                    {
+                        $requests += @{
+                            Action          = 'adminRemove'
+                            Status          = 'Revoked'
+                            CreatedDateTime = $Script:GrantStart.AddDays(2)
+                        }
+                    }
+                    return $requests
+                }
+            }
+
+            It 'Should return true from the Test method and not create from the Set method when the granted duration has passed' {
+                $Script:GrantStart = [System.DateTime]::UtcNow.AddDays(-60)
+                $Script:RemovedAfterGrant = $false
+                (New-M365DSCResourceInstance -ResourceName 'AADRoleAssignmentScheduleRequest' -Property $testParams).Test() | Should -Be $true
+                (New-M365DSCResourceInstance -ResourceName 'AADRoleAssignmentScheduleRequest' -Property $testParams).Set()
+                Should -Invoke -CommandName New-MgBetaRoleManagementDirectoryRoleAssignmentScheduleRequest -Exactly 0
+            }
+
+            It 'Should create the instance from the Set method when the granted duration lies ahead' {
+                $Script:GrantStart = [System.DateTime]::UtcNow.AddDays(-10)
+                $Script:RemovedAfterGrant = $false
+                (New-M365DSCResourceInstance -ResourceName 'AADRoleAssignmentScheduleRequest' -Property $testParams).Test() | Should -Be $false
+                (New-M365DSCResourceInstance -ResourceName 'AADRoleAssignmentScheduleRequest' -Property $testParams).Set()
+                Should -Invoke -CommandName New-MgBetaRoleManagementDirectoryRoleAssignmentScheduleRequest -Exactly 1
+            }
+
+            It 'Should create the instance from the Set method when a removal followed the grant' {
+                $Script:GrantStart = [System.DateTime]::UtcNow.AddDays(-60)
+                $Script:RemovedAfterGrant = $true
+                (New-M365DSCResourceInstance -ResourceName 'AADRoleAssignmentScheduleRequest' -Property $testParams).Test() | Should -Be $false
+                (New-M365DSCResourceInstance -ResourceName 'AADRoleAssignmentScheduleRequest' -Property $testParams).Set()
+                Should -Invoke -CommandName New-MgBetaRoleManagementDirectoryRoleAssignmentScheduleRequest -Exactly 1
+            }
+        }
+
         Context -Name 'The instance exists but it SHOULD NOT' -Fixture {
             BeforeAll {
                 $testParams = @{

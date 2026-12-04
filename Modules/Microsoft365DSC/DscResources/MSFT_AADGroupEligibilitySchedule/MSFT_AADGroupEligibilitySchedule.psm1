@@ -305,9 +305,12 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
             return
         }
 
-        if ($this.Ensure -ne 'Absent' -and $currentInstance.Ensure -eq 'Absent' -and [M365DSCResourceBase]::TestDurationWithoutStart($this.ScheduleInfo))
+        if ($this.Ensure -ne 'Absent' -and $currentInstance.Ensure -eq 'Absent' -and
+            [M365DSCResourceBase]::TestDurationWithoutStart($this.ScheduleInfo) -and
+            $this.TestRequestHistoryEnded())
         {
-            Write-Warning -Message "The group eligibility schedule for principal {$($this.Principal)} in group {$($this.GroupDisplayName)} has a duration without a start date. It is created again each time it ends and the tenant no longer lists it. Set ScheduleInfo.StartDateTime to keep it ended."
+            Write-Verbose -Message "The group eligibility schedule for principal {$($this.Principal)} in group {$($this.GroupDisplayName)} has ended according to its request history. It is not created again."
+            return
         }
 
         $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
@@ -514,6 +517,12 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
             if ($currentInstance.Ensure -eq 'Present' -and [M365DSCResourceBase]::TestScheduleEnded($currentInstance.ScheduleInfo))
             {
                 Write-Verbose -Message "The group eligibility schedule for principal {$($this.Principal)} in group {$($this.GroupDisplayName)} has ended in the tenant. It is in the desired state."
+                return $true
+            }
+
+            if ($currentInstance.Ensure -eq 'Absent' -and $this.TestRequestHistoryEnded())
+            {
+                Write-Verbose -Message "The group eligibility schedule for principal {$($this.Principal)} in group {$($this.GroupDisplayName)} has ended according to its request history. It is in the desired state."
                 return $true
             }
         }
@@ -754,6 +763,29 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
         }
 
         return Get-MgGroup -Filter "DisplayName eq '$($this.Principal -replace "'", "''")'" -ErrorAction SilentlyContinue
+    }
+
+    hidden [System.Boolean] TestRequestHistoryEnded()
+    {
+        $principalId = ($this.GetPrincipalInstance() | Select-Object -First 1).Id
+        $groupIdValue = $this.GroupId
+        if ([System.String]::IsNullOrEmpty($groupIdValue))
+        {
+            $groupIdValue = (Get-MgGroup -Filter "DisplayName eq '$($this.GroupDisplayName -replace "'", "''")'" | Select-Object -First 1).Id
+        }
+        if ([System.String]::IsNullOrEmpty($principalId) -or [System.String]::IsNullOrEmpty($groupIdValue))
+        {
+            return $false
+        }
+
+        [System.Object[]] $requests = Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest -All `
+            -Filter "groupId eq '$groupIdValue' and principalId eq '$principalId'" `
+            -ErrorAction Stop
+
+        $accessIdValue = $this.AccessId
+        [System.Object[]] $accessRequests = $requests | Where-Object -FilterScript { $_.AccessId -eq $accessIdValue }
+        $schedule = [M365DSCResourceBase]::FindGrantedRequestSchedule($accessRequests)
+        return $null -ne $schedule -and [M365DSCResourceBase]::TestScheduleEnded($schedule)
     }
 }
 

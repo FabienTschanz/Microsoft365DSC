@@ -300,9 +300,12 @@ class AADRoleEligibilityScheduleRequest : M365DSCResourceBase
             return
         }
 
-        if ($this.Ensure -ne 'Absent' -and $currentInstance.Ensure -eq 'Absent' -and [M365DSCResourceBase]::TestDurationWithoutStart($this.ScheduleInfo))
+        if ($this.Ensure -ne 'Absent' -and $currentInstance.Ensure -eq 'Absent' -and
+            [M365DSCResourceBase]::TestDurationWithoutStart($this.ScheduleInfo) -and
+            $this.TestRequestHistoryEnded())
         {
-            Write-Warning -Message "The role eligibility schedule for principal {$($this.Principal)} and role {$($this.RoleDefinition)} has a duration without a start date. It is created again each time it ends and the tenant no longer lists it. Set ScheduleInfo.StartDateTime to keep it ended."
+            Write-Verbose -Message "The role eligibility schedule for principal {$($this.Principal)} and role {$($this.RoleDefinition)} has ended according to its request history. It is not created again."
+            return
         }
 
         $PrincipalId = $null
@@ -427,6 +430,12 @@ class AADRoleEligibilityScheduleRequest : M365DSCResourceBase
             if ($currentInstance.Ensure -eq 'Present' -and [M365DSCResourceBase]::TestScheduleEnded($currentInstance.ScheduleInfo))
             {
                 Write-Verbose -Message "The role eligibility schedule for principal {$($this.Principal)} and role {$($this.RoleDefinition)} has ended in the tenant. It is in the desired state."
+                return $true
+            }
+
+            if ($currentInstance.Ensure -eq 'Absent' -and $this.TestRequestHistoryEnded())
+            {
+                Write-Verbose -Message "The role eligibility schedule for principal {$($this.Principal)} and role {$($this.RoleDefinition)} has ended according to its request history. It is in the desired state."
                 return $true
             }
         }
@@ -634,6 +643,23 @@ class AADRoleEligibilityScheduleRequest : M365DSCResourceBase
         }
 
         return $null
+    }
+
+    hidden [System.Boolean] TestRequestHistoryEnded()
+    {
+        $principalId = ($this.FindPrincipal() | Select-Object -First 1).Id
+        $roleDefinitionId = (Get-MgBetaRoleManagementDirectoryRoleDefinition -Filter "DisplayName eq '$($this.RoleDefinition -replace "'", "''")'" | Select-Object -First 1).Id
+        if ([System.String]::IsNullOrEmpty($principalId) -or [System.String]::IsNullOrEmpty($roleDefinitionId))
+        {
+            return $false
+        }
+
+        [System.Object[]] $requests = Get-MgBetaRoleManagementDirectoryRoleEligibilityScheduleRequest -All `
+            -Filter "principalId eq '$principalId' and roleDefinitionId eq '$roleDefinitionId' and directoryScopeId eq '$($this.DirectoryScopeId)'" `
+            -ErrorAction Stop
+
+        $schedule = [M365DSCResourceBase]::FindGrantedRequestSchedule($requests)
+        return $null -ne $schedule -and [M365DSCResourceBase]::TestScheduleEnded($schedule)
     }
 
     hidden [System.Boolean] TestRecurrenceIsConfigured([System.Object] $RecurrenceSettings)
