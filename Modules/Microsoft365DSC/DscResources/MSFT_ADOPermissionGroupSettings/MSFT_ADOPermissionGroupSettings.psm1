@@ -16,11 +16,11 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
     [System.String] $Descriptor
 
     [DscProperty()]
-    [System.ComponentModel.Description('Allow permissions.')]
+    [System.ComponentModel.Description('Allow permissions. Existing allow permissions that are not listed are removed.')]
     [MSFT_ADOPermission[]] $AllowPermissions
 
     [DscProperty()]
-    [System.ComponentModel.Description('Deny permissions')]
+    [System.ComponentModel.Description('Deny permissions. Existing deny permissions that are not listed are removed.')]
     [MSFT_ADOPermission[]] $DenyPermissions
 
     [DscProperty()]
@@ -161,8 +161,23 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
         $info = Invoke-M365DSCRestRequest -Workload 'AzureDevOPS' -Uri $uri
         $identityDescriptor = $info.value.descriptor
 
+        $boundParameters = $this.GetBoundParameters()
+        $desiredAllowPermissions = @($currentInstance.AllowPermissions)
+        $desiredDenyPermissions = @($currentInstance.DenyPermissions)
+        $targetPermissions = @()
+        if ($boundParameters.ContainsKey('AllowPermissions'))
+        {
+            $targetPermissions += @($this.AllowPermissions) + $desiredAllowPermissions
+            $desiredAllowPermissions = @($this.AllowPermissions)
+        }
+        if ($boundParameters.ContainsKey('DenyPermissions'))
+        {
+            $targetPermissions += @($this.DenyPermissions) + $desiredDenyPermissions
+            $desiredDenyPermissions = @($this.DenyPermissions)
+        }
+
         # Every token has its own access control list
-        $targets = @($this.AllowPermissions) + @($this.DenyPermissions) | Group-Object -Property 'NamespaceId', 'Token'
+        $targets = $targetPermissions | Group-Object -Property 'NamespaceId', 'Token'
 
         foreach ($target in $targets)
         {
@@ -170,13 +185,13 @@ class ADOPermissionGroupSettings : M365DSCResourceBase
             $token = $target.Group[0].Token
             $allowPermissionValue = 0
             $denyPermissionValue = 0
-            $allowPermissionsEntries = $this.AllowPermissions | Where-Object -FilterScript { $_.NamespaceId -eq $namespaceId -and $_.Token -eq $token }
+            $allowPermissionsEntries = $desiredAllowPermissions | Where-Object -FilterScript { $_.NamespaceId -eq $namespaceId -and $_.Token -eq $token }
             foreach ($entry in $allowPermissionsEntries)
             {
                 $allowPermissionValue += [Uint32]::Parse($entry.Bit)
             }
 
-            $denyPermissionsEntries = $this.DenyPermissions | Where-Object -FilterScript { $_.NamespaceId -eq $namespaceId -and $_.Token -eq $token }
+            $denyPermissionsEntries = $desiredDenyPermissions | Where-Object -FilterScript { $_.NamespaceId -eq $namespaceId -and $_.Token -eq $token }
             foreach ($entry in $denyPermissionsEntries)
             {
                 $denyPermissionValue += [Uint32]::Parse($entry.Bit)

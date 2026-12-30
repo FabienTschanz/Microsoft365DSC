@@ -93,6 +93,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             }
                             token = "f6492b10-7ae8-4641-8208-ff5c364a6154\dbe6034e-8fbe-4d6e-a7f3-07a7e70816c9"
                         }
+                        @{
+                            acesDictionary = @{
+                                "Microsoft.TeamFoundation.Identity;S-1-9-1234567890-3479028130-1841756239-2951999137-3860724248-0-0-0-0-3" = @{
+                                    descriptor = "Microsoft.TeamFoundation.Identity;S-1-9-1234567890-3479028130-1841756239-2951999137-3860724248-0-0-0-0-3"
+                                    Allow = 0
+                                    Deny  = 8
+                                }
+                            }
+                            token = "f6492b10-7ae8-4641-8208-ff5c364a6154\22222222-2222-2222-2222-222222222222"
+                        }
                     )
                 }
             }
@@ -137,7 +147,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         })
                     );
                     Credential           = $Credential;
-                    DenyPermissions      = @();
+                    DenyPermissions      = @(
+                        ([MSFT_ADOPermission] @{
+                            NamespaceId = '5a27515b-ccd7-42c9-84f1-54c998f03866'
+                            DisplayName = 'Execute query without any restrictions on the query form'
+                            Bit         = 8
+                            Token       = 'f6492b10-7ae8-4641-8208-ff5c364a6154\22222222-2222-2222-2222-222222222222'
+                        })
+                    );
                     Descriptor           = "vssgp.Uy0xLTktMTU1MTM3NDI0NS0yNzEyNzI0MzgtMzkwMDMyNjIxNC0yMTgxNjI3NzQwLTkxMDg0NDI0NC0xLTgyODcyNzAzNC0yOTkzNjA0MTcxLTI5MjUwMjk4ODgtNTY0MDg1OTcy";
                     GroupName            = "[O365DSC-DEV]\My Test Group";
                     OrganizationName     = "O365DSC-DEV";
@@ -183,6 +200,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Should -Invoke -CommandName Invoke-M365DSCRestRequest -ParameterFilter {
                     $Uri -like '*accesscontrolentries*' -and ($Body | ConvertFrom-Json).accessControlEntries[0].allow -eq 8
                 } -Exactly 2
+
+                $testParams.Remove('DenyPermissions')
+                (New-M365DSCResourceInstance -ResourceName 'ADOPermissionGroupSettings' -Property $testParams).Set()
+                Should -Invoke -CommandName Invoke-M365DSCRestRequest -ParameterFilter {
+                    $Uri -like '*accesscontrolentries*' -and ($Body | ConvertFrom-Json).token -like '*22222222-2222-2222-2222-222222222222' -and
+                    ($Body | ConvertFrom-Json).accessControlEntries[0].deny -eq 0
+                } -Exactly 1
             }
         }
 

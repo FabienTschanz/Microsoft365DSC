@@ -2,6 +2,14 @@
 
 # UNRELEASED
 
+* ADOPermissionGroupSettings
+  * [BREAKING CHANGE] Changed `AllowPermissions` and `DenyPermissions` to remove existing
+    permissions that are not listed.
+  * Fixed an issue where existing permissions were removed when only one of
+    `AllowPermissions` and `DenyPermissions` was specified.
+
+# UNRELEASED
+
 * AADAccessReviewDefinition
   * Fixed an issue where a review was not found by `DisplayName`, which created
     duplicates.
