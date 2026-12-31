@@ -72,6 +72,8 @@
     `ExcludeApplications` when it could not be read.
   * Fixed an issue where continuous access evaluation was not applied when it
     was the only session control in a policy.
+* AADConditionalAccessPolicyPlan
+  * Initial release.
 * AADConditionalAccessSettings
   * Initial release.
 * AADCrossTenantAccessPolicyConfigurationPartner

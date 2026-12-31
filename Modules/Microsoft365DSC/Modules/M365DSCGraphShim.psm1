@@ -13145,6 +13145,96 @@ function Get-MgBetaIdentityConditionalAccessNamedLocation
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/identity/conditionalAccess/namedLocations" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaIdentityConditionalAccessPlan
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $ConditionalAccessPolicyPlanId,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('ConditionalAccessPolicyPlanId') -and [System.String]::IsNullOrEmpty($ConditionalAccessPolicyPlanId)) { Write-Error -Message "Cannot bind argument to parameter 'ConditionalAccessPolicyPlanId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('ConditionalAccessPolicyPlanId') -and -not [System.String]::IsNullOrEmpty($ConditionalAccessPolicyPlanId)) { "/beta/identity/conditionalAccess/plans/$($ConditionalAccessPolicyPlanId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/identity/conditionalAccess/plans" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaIdentityConditionalAccessPolicy
 {
     [CmdletBinding()]
@@ -32548,6 +32638,78 @@ function New-MgBetaIdentityConditionalAccessNamedLocation
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/conditionalAccess/namedLocations" -Method 'POST' -ErrorAction $ErrorActionPreference
 }
 
+function New-MgBetaIdentityConditionalAccessPlan
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String[]]
+        $Owners,
+
+        [Parameter()]
+        [System.Object[]]
+        $Rules,
+
+        [Parameter()]
+        [System.Object]
+        $SharedConditions,
+
+        [Parameter()]
+        [System.String[]]
+        $Tags,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/conditionalAccess/plans" -Method 'POST' -ErrorAction $ErrorActionPreference
+}
+
 function New-MgBetaIdentityConditionalAccessPolicy
 {
     [CmdletBinding()]
@@ -44320,6 +44482,109 @@ function Remove-MgBetaIdentityConditionalAccessNamedLocation
 
     if ($PSBoundParameters.ContainsKey('NamedLocationId') -and [System.String]::IsNullOrEmpty($NamedLocationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'NamedLocationId' because it is an empty string." -ErrorAction $guardAction; return }
     Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/conditionalAccess/namedLocations/$($NamedLocationId)" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgBetaIdentityConditionalAccessPlan
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $ConditionalAccessPolicyPlanId,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('ConditionalAccessPolicyPlanId') -and [System.String]::IsNullOrEmpty($ConditionalAccessPolicyPlanId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'ConditionalAccessPolicyPlanId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/conditionalAccess/plans/$($ConditionalAccessPolicyPlanId)" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgBetaIdentityConditionalAccessPlanRule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $ConditionalAccessPolicyPlanId,
+
+        [Parameter()]
+        [System.String]
+        $ConditionalAccessPolicyRuleId,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('ConditionalAccessPolicyPlanId') -and [System.String]::IsNullOrEmpty($ConditionalAccessPolicyPlanId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'ConditionalAccessPolicyPlanId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('ConditionalAccessPolicyRuleId') -and [System.String]::IsNullOrEmpty($ConditionalAccessPolicyRuleId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'ConditionalAccessPolicyRuleId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/conditionalAccess/plans/$($ConditionalAccessPolicyPlanId)/rules/$($ConditionalAccessPolicyRuleId)" -ErrorAction $ErrorActionPreference
 }
 
 function Remove-MgBetaIdentityConditionalAccessPolicy
@@ -58568,6 +58833,83 @@ function Update-MgBetaIdentityConditionalAccessNamedLocation
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/conditionalAccess/namedLocations/$($NamedLocationId)" -Method 'PATCH' -ExtraExcludeParams @('NamedLocationId') -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaIdentityConditionalAccessPlan
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $ConditionalAccessPolicyPlanId,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String[]]
+        $Owners,
+
+        [Parameter()]
+        [System.Object[]]
+        $Rules,
+
+        [Parameter()]
+        [System.Object]
+        $SharedConditions,
+
+        [Parameter()]
+        [System.String[]]
+        $Tags,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('ConditionalAccessPolicyPlanId') -and [System.String]::IsNullOrEmpty($ConditionalAccessPolicyPlanId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'ConditionalAccessPolicyPlanId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/conditionalAccess/plans/$($ConditionalAccessPolicyPlanId)" -Method 'PATCH' -ExtraExcludeParams @('ConditionalAccessPolicyPlanId') -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaIdentityConditionalAccessPolicy
 {
     [CmdletBinding()]
@@ -65814,6 +66156,7 @@ Export-ModuleMember -Function @(
     'Get-MgBetaIdentityB2XUserFlowUserAttributeAssignment',
     'Get-MgBetaIdentityConditionalAccessAuthenticationContextClassReference',
     'Get-MgBetaIdentityConditionalAccessNamedLocation',
+    'Get-MgBetaIdentityConditionalAccessPlan',
     'Get-MgBetaIdentityConditionalAccessPolicy',
     'Get-MgBetaIdentityConditionalAccessSetting',
     'Get-MgBetaIdentityCustomAuthenticationExtension',
@@ -66021,6 +66364,7 @@ Export-ModuleMember -Function @(
     'New-MgBetaIdentityB2XUserFlowUserAttributeAssignment',
     'New-MgBetaIdentityConditionalAccessAuthenticationContextClassReference',
     'New-MgBetaIdentityConditionalAccessNamedLocation',
+    'New-MgBetaIdentityConditionalAccessPlan',
     'New-MgBetaIdentityConditionalAccessPolicy',
     'New-MgBetaIdentityCustomAuthenticationExtension',
     'New-MgBetaIdentityGovernanceAccessReviewDefinition',
@@ -66169,6 +66513,8 @@ Export-ModuleMember -Function @(
     'Remove-MgBetaIdentityB2XUserFlowUserAttributeAssignment',
     'Remove-MgBetaIdentityConditionalAccessAuthenticationContextClassReference',
     'Remove-MgBetaIdentityConditionalAccessNamedLocation',
+    'Remove-MgBetaIdentityConditionalAccessPlan',
+    'Remove-MgBetaIdentityConditionalAccessPlanRule',
     'Remove-MgBetaIdentityConditionalAccessPolicy',
     'Remove-MgBetaIdentityCustomAuthenticationExtension',
     'Remove-MgBetaIdentityGovernanceAccessReviewDefinition',
@@ -66318,6 +66664,7 @@ Export-ModuleMember -Function @(
     'Update-MgBetaIdentityB2XUserFlowUserAttributeAssignment',
     'Update-MgBetaIdentityConditionalAccessAuthenticationContextClassReference',
     'Update-MgBetaIdentityConditionalAccessNamedLocation',
+    'Update-MgBetaIdentityConditionalAccessPlan',
     'Update-MgBetaIdentityConditionalAccessPolicy',
     'Update-MgBetaIdentityConditionalAccessSetting',
     'Update-MgBetaIdentityCustomAuthenticationExtension',

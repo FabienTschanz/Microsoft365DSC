@@ -1,0 +1,272 @@
+{
+  "resourceName": "AADConditionalAccessPolicyPlan",
+  "generatedFrom": {
+    "workload": "MicrosoftGraph",
+    "apiVersion": "beta",
+    "entityType": "conditionalAccessPolicyPlan",
+    "odataSubtype": null,
+    "cmdletNoun": "MgBetaIdentityConditionalAccessPlan",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": true,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "Conditions.AgentContext",
+      "reason": "Deferred",
+      "note": "Targeting agents needs an Agent 365 or Microsoft 365 E7 license."
+    },
+    {
+      "name": "Conditions.AgentIdRiskLevels",
+      "reason": "Deferred",
+      "note": "Targeting agents needs an Agent 365 or Microsoft 365 E7 license."
+    },
+    {
+      "name": "Conditions.Agents",
+      "reason": "Deferred",
+      "note": "Targeting agents needs an Agent 365 or Microsoft 365 E7 license."
+    },
+    {
+      "name": "Conditions.Applications.ApplicationFilter",
+      "reason": "Deferred",
+      "note": "The service refuses the filter in a plan."
+    },
+    {
+      "name": "Conditions.ClientApplications.AgentIdServicePrincipalFilter",
+      "reason": "Deferred",
+      "note": "Targeting agents needs an Agent 365 or Microsoft 365 E7 license."
+    },
+    {
+      "name": "Conditions.ClientApplications.ExcludeAgentIdServicePrincipals",
+      "reason": "Deferred",
+      "note": "Targeting agents needs an Agent 365 or Microsoft 365 E7 license."
+    },
+    {
+      "name": "Conditions.ClientApplications.IncludeAgentIdServicePrincipals",
+      "reason": "Deferred",
+      "note": "Targeting agents needs an Agent 365 or Microsoft 365 E7 license."
+    },
+    {
+      "name": "Conditions.ClientApplications.ServicePrincipalFilter",
+      "reason": "Deferred",
+      "note": "The service refuses the filter in a plan."
+    },
+    {
+      "name": "Conditions.Devices.ExcludeDevices",
+      "reason": "NotConfigurable",
+      "note": "Retired by the service, which specifies DeviceFilter as the replacement."
+    },
+    {
+      "name": "Conditions.Devices.ExcludeDeviceStates",
+      "reason": "NotConfigurable",
+      "note": "Retired by the service, which specifies DeviceFilter as the replacement."
+    },
+    {
+      "name": "Conditions.Devices.IncludeDevices",
+      "reason": "NotConfigurable",
+      "note": "Retired by the service, which specifies DeviceFilter as the replacement."
+    },
+    {
+      "name": "Conditions.Devices.IncludeDeviceStates",
+      "reason": "NotConfigurable",
+      "note": "Retired by the service, which specifies DeviceFilter as the replacement."
+    },
+    {
+      "name": "Conditions.DeviceStates",
+      "reason": "NotConfigurable",
+      "note": "Retired by the service, which specifies Devices as the replacement."
+    },
+    {
+      "name": "CreatedDateTime",
+      "reason": "ReadOnly",
+      "note": "The service sets the time of the creation."
+    },
+    {
+      "name": "GrantControls.CustomAuthenticationFactors",
+      "reason": "Deferred",
+      "note": "Needs a custom control of a third-party provider in the tenant."
+    },
+    {
+      "name": "ModifiedDateTime",
+      "reason": "ReadOnly",
+      "note": "The service sets the time of the last change."
+    },
+    {
+      "name": "Rules.Id",
+      "reason": "ReadOnly",
+      "note": "DisplayName identifies the rule."
+    },
+    {
+      "name": "SessionControls.GlobalSecureAccessFilteringProfile",
+      "reason": "Deferred",
+      "note": "Needs a security profile of Global Secure Access in the tenant."
+    },
+    {
+      "name": "TemplateId",
+      "reason": "ReadOnly",
+      "note": "The service sets the id of the template that a managed plan comes from."
+    }
+  ],
+  "description": "This resource configures a Conditional Access policy plan. A plan groups shared conditions and related rules in a single policy configuration.",
+  "roles": {
+    "read": [
+      "Security Reader"
+    ],
+    "update": [
+      "Conditional Access Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "Agreement.Read.All"
+          },
+          {
+            "name": "Application.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "Policy.Read.All"
+          },
+          {
+            "name": "RoleManagement.Read.Directory"
+          },
+          {
+            "name": "User.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "Agreement.Read.All"
+          },
+          {
+            "name": "Application.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "Policy.Read.All"
+          },
+          {
+            "name": "Policy.ReadWrite.ConditionalAccess"
+          },
+          {
+            "name": "RoleManagement.Read.Directory"
+          },
+          {
+            "name": "User.Read.All"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "Agreement.Read.All"
+          },
+          {
+            "name": "Application.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "Policy.Read.All"
+          },
+          {
+            "name": "RoleManagement.Read.Directory"
+          },
+          {
+            "name": "User.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "Agreement.Read.All"
+          },
+          {
+            "name": "Application.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "Policy.Read.All"
+          },
+          {
+            "name": "Policy.ReadWrite.ConditionalAccess"
+          },
+          {
+            "name": "RoleManagement.Read.Directory"
+          },
+          {
+            "name": "User.Read.All"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Applications",
+    "Microsoft.Graph.Beta.Identity.Governance",
+    "Microsoft.Graph.Beta.Identity.SignIns",
+    "Microsoft.Graph.Groups",
+    "Microsoft.Graph.Identity.DirectoryManagement",
+    "Microsoft.Graph.Users"
+  ],
+  "supportedEnvironments": [
+    "Global"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Applications",
+      "cmdlets": [
+        "Get-MgServicePrincipal"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Beta.Identity.Governance",
+      "cmdlets": [
+        "Get-MgBetaAgreement"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Beta.Identity.SignIns",
+      "cmdlets": [
+        "Get-MgBetaIdentityConditionalAccessAuthenticationContextClassReference",
+        "Get-MgBetaIdentityConditionalAccessNamedLocation",
+        "Get-MgBetaIdentityConditionalAccessPlan",
+        "Get-MgBetaPolicyAuthenticationStrengthPolicy",
+        "New-MgBetaIdentityConditionalAccessPlan",
+        "Remove-MgBetaIdentityConditionalAccessPlan",
+        "Remove-MgBetaIdentityConditionalAccessPlanRule",
+        "Update-MgBetaIdentityConditionalAccessPlan"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Groups",
+      "cmdlets": [
+        "Get-MgGroup"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Identity.DirectoryManagement",
+      "cmdlets": [
+        "Get-MgDirectoryRoleTemplate"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Users",
+      "cmdlets": [
+        "Get-MgUser"
+      ]
+    }
+  ]
+}

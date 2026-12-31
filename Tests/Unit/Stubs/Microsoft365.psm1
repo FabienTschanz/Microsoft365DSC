@@ -61300,6 +61300,69 @@ function Get-MgBetaIdentityAuthenticationEventFlow
     )
 }
 
+function Get-MgBetaIdentityConditionalAccessPlan
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $ConditionalAccessPolicyPlanId,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
+    )
+}
+
 function Get-MgBetaIdentityConditionalAccessSetting
 {
     [CmdletBinding()]
@@ -61593,6 +61656,53 @@ function New-MgBetaIdentityAuthenticationEventFlowIncludeApplication
     )
 }
 
+function New-MgBetaIdentityConditionalAccessPlan
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String[]]
+        $Owners,
+
+        [Parameter()]
+        [System.Object[]]
+        $Rules,
+
+        [Parameter()]
+        [System.Object]
+        $SharedConditions,
+
+        [Parameter()]
+        [System.String[]]
+        $Tags,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
+    )
+}
+
 function New-MgBetaOrganizationCertificateBasedAuthConfiguration
 {
     [CmdletBinding()]
@@ -61790,6 +61900,48 @@ function Remove-MgBetaIdentityAuthenticationEventFlowIncludeApplication
     )
 }
 
+function Remove-MgBetaIdentityConditionalAccessPlan
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $ConditionalAccessPolicyPlanId,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
+    )
+}
+
+function Remove-MgBetaIdentityConditionalAccessPlanRule
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $ConditionalAccessPolicyPlanId,
+
+        [Parameter()]
+        [System.String]
+        $ConditionalAccessPolicyRuleId,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
+    )
+}
+
 function Remove-MgBetaOrganizationCertificateBasedAuthConfiguration
 {
     [CmdletBinding()]
@@ -61899,6 +62051,57 @@ function Update-MgBetaIdentityAuthenticationEventFlow
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Confirm
+    )
+}
+
+function Update-MgBetaIdentityConditionalAccessPlan
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $ConditionalAccessPolicyPlanId,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String[]]
+        $Owners,
+
+        [Parameter()]
+        [System.Object[]]
+        $Rules,
+
+        [Parameter()]
+        [System.Object]
+        $SharedConditions,
+
+        [Parameter()]
+        [System.String[]]
+        $Tags,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
     )
 }
 

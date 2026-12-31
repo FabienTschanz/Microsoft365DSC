@@ -164,6 +164,7 @@
     'AADCertificateBasedApplicationConfiguration',
     'AADClaimsMappingPolicy',
     'AADConditionalAccessPolicy',
+    'AADConditionalAccessPolicyPlan',
     'AADConditionalAccessSettings',
     'AADConnectorGroupApplicationProxy',
     'AADCrossTenantAccessPolicy',
